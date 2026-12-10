@@ -117,7 +117,7 @@ intelligence-dynamics validate demo.jsonl
 intelligence-dynamics summarize demo.jsonl
 ```
 
-To test an in-place upgrade from 0.1.x using the candidate wheel:
+Run the following command in an existing 0.1.x virtual environment to upgrade to 0.2.0 in place.
 
 ```bash
 python -m pip install --upgrade --no-index --no-deps intelligence_dynamics-0.2.0-py3-none-any.whl
@@ -125,7 +125,7 @@ python -m pip install --upgrade --no-index --no-deps intelligence_dynamics-0.2.0
 
 The core wheel has no additional runtime dependencies. Install optional NPZ and native dependencies as described in this guide and the native-interface guide. Call the Python API with `import intelligence_dynamics` inside the environment; module and console commands are equivalent.
 
-The 0.2.0 candidate reads JSONL 0.1 and supports explicit 0.2 multiscale records. Native checkpoints keep `native-checkpoint-v1`. Existing `0.1.0` JSONL streams, queue databases, run logs, and checkpoints remain directly readable. When resuming an interrupted pilot or confirmation run with `--resume`, the runner recomputes the run identity and compares it with `run.json`. Registered file bytes, study configuration, upstream provenance, and runtime environment must match the original run. Completed `NPZ` traces and `summary.json` files remain readable across versions.
+Version 0.2.0 reads JSONL 0.1 and supports explicit 0.2 multiscale records. Native checkpoints keep `native-checkpoint-v1`. Existing `0.1.0` JSONL streams, queue databases, run logs, and checkpoints remain directly readable. When resuming an interrupted pilot or confirmation run with `--resume`, the runner recomputes the run identity and compares it with `run.json`. Registered file bytes, study configuration, upstream provenance, and runtime environment must match the original run. Completed `NPZ` traces and `summary.json` files remain readable across versions.
 
 Remove it with `python -m pip uninstall intelligence-dynamics`. Installation, upgrade, and removal do not migrate or delete existing JSONL, queue databases, run logs, or checkpoints. Keep those files and the wheel you used. Recover by reinstalling the saved wheel in an isolated environment and validating existing inputs first. See the [data contract](data.md) and [native interfaces](native.md) for data and checkpoint compatibility.
 

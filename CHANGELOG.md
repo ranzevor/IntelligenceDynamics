@@ -1,6 +1,9 @@
 # 版本 / Versions
 
-## 0.2.0（开发候选 / Unreleased）
+## 0.2.0
+
+- **生命周期状态 / Lifecycle status** `maintained`（自 `v0.2.0` 正式发行起 / effective with the `v0.2.0` release）
+- CLI 与 Python API 随同一 wheel 发行。从 0.1.x 就地升级及重装的步骤见[软件指南](docs/software.md)。The wheel provides the CLI and Python API. For in-place upgrades from 0.1.x and reinstallation, see the [software guide](docs/en/software.md).
 
 - 新增 JSONL 0.2 的系统、证据、机制尺度与测量窗口，以及按独立实验单位计算的处理减对照。原生 DRQN 可从共同检查点运行保留／重置与冻结／继续学习四臂。归档读取器验证旧轨迹并导出已观测的两臂。[研究设计](docs/research.md)
 - JSONL 0.1、已完成的 0.1.x 原生运行以及 `native-checkpoint-v1` 保持可读。新测量使用独立记录类型。[数据契约](docs/data.md)

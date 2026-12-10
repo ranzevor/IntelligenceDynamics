@@ -10,7 +10,7 @@
 
 ![Conceptual illustration of three trajectories converging into a dynamical orbit](assets/cover.png)
 
-Development candidate **0.2.0**. See the [version notes](CHANGELOG.md).
+Version **0.2.0**. See the [version notes](CHANGELOG.md).
 
 ## Purpose
 
