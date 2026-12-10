@@ -4,10 +4,11 @@ import argparse
 import importlib.metadata
 import platform
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
 
 from intelligence_dynamics.native import (  # noqa: E402
     DRQNExecutor,
@@ -99,7 +100,12 @@ def measure(upstream, archive, indices, interactions):
         record = loads((stage / "stage.json").read_bytes())
         if (record["phase"], record["step"]) != ("common", boundary):
             raise ValueError("expected the common branch point")
+        manifest = stage / "native" / "manifest.json"
+        manifest_bytes = manifest.read_bytes()
         state, traces, meta = pilot.load_stage(stage, config, run["identity"])
+        if manifest.read_bytes() != manifest_bytes:
+            raise ValueError("common checkpoint manifest changed during loading")
+        payload_sha256 = loads(manifest_bytes)["payload_sha256"]
         if (meta["index"], meta["seed"]) != (index, problem.seed):
             raise ValueError("common checkpoint belongs to a different seed")
         common = NativeCheckpoint(execution_state(state), tuple(traces["rewards"].tolist()))
@@ -114,9 +120,12 @@ def measure(upstream, archive, indices, interactions):
             problem.seed,
         )
         lifecycle = NativeLifecycle(DRQNExecutor(problem.getAgent(), problem.getEnvironment()))
-        yield from lifecycle.carry_factorial(
+        _, *measurements = lifecycle.carry_factorial(
             common, unit, boundary=boundary, interactions=interactions
         )
+        yield unit
+        for measurement in measurements:
+            yield replace(measurement, history_sha256=payload_sha256)
 
 
 def main(argv=None):

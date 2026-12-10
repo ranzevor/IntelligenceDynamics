@@ -4,13 +4,15 @@
 
 ## JSONL 0.2
 
-Start an independent unit with `MultiscaleRun`. Its `study_id` identifies the shared design and provenance, `unit_id` identifies an individual or lineage across conditions, and `run_id` links its measurements. Record the actual system and environment names. Native RL units require a seed. A biological unit can omit its seed. The system and evidence pairs are `natural_living_system / biological_observation`, `engineered_adaptive_system / native_rl`, and `engineered_adaptive_system / digital_evolution`.
+Start an independent unit with `MultiscaleRun`. Its `study_id` identifies the shared design and provenance, `unit_id` identifies an individual or lineage across conditions, and `run_id` links its measurements. Record the actual system and environment names. Native RL units require a seed. Descriptive digital evolution records can omit it, but paired engineering inference requires a distinct seed for each trajectory. Biological units are identified by individual or lineage. The system and evidence pairs are `natural_living_system / biological_observation`, `engineered_adaptive_system / native_rl`, and `engineered_adaptive_system / digital_evolution`.
 
 A `ScaleMeasurement` declares one mechanism scale, clock, half-open window `[start, stop)`, metric, unit, factor levels (a string-to-string `condition`), and finite value or `null`. Real-time control accepts interaction or sampling ticks, individual learning accepts interaction, update or sampling ticks, and intergenerational evolution uses generations. Specify the duration of a sampling tick in the study design. A DAL generation remains one generation even when its evaluation uses many interactions.
 
 For paired observations, provide the branch `boundary` and the SHA-256 identity of the common history or checkpoint, shared within the unit. A secondary window may start after the boundary. Unpaired observations may omit both fields. Paired inference requires observed values in all prespecified units and arms. Units, clocks, design, metric and windows must agree. Observational associations need an independently justified intervention design for causal interpretation.
 
 Both formats use the strict UTF-8 parser and atomic writer described below. A 0.1 record keeps its original protocol and track. Reading or validating an archive leaves its source files untouched. `carry-records` writes a separate 0.2 stream containing the observed arms.
+
+In an archive-derived stream, `history_sha256` is the SHA-256 of the common checkpoint's compressed payload. The reader verifies its size and file bytes and checks that both branches reference it. Four new arms started from that stored checkpoint use the same digest. Arms forked directly in memory use `NativeCheckpoint.sha256`, the typed identity of the full state and history.
 
 ## JSONL 0.1
 

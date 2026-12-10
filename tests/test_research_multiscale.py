@@ -1,5 +1,7 @@
 import hashlib
 import json
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stdout
 from dataclasses import replace
@@ -9,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from intelligence_dynamics.adapters import dal_generation_measurements
 from intelligence_dynamics.cli import main, validate_stream
+from intelligence_dynamics.native import native_state_snapshot
 from intelligence_dynamics.records import MultiscaleRun, ScaleMeasurement, from_object, to_object
 from intelligence_dynamics.research.archive import archived_carry_records
 from intelligence_dynamics.research.carry import TRACE_FIELDS, summarize_carry_pair
@@ -35,6 +38,18 @@ def arm(carry, learning):
 
 
 class MultiscaleTests(unittest.TestCase):
+    def test_native_source_runner_without_installed_package(self):
+        script = Path(__file__).resolve().parents[1] / "tools/run_carry_factorial.py"
+        with TemporaryDirectory() as work:
+            result = subprocess.run(
+                [sys.executable, "-I", "-S", "-B", str(script), "--help"],
+                cwd=work,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+        self.assertIn("--archive", result.stdout)
+
     def setUp(self):
         self.records = []
         for seed in (1, 2):
@@ -173,6 +188,53 @@ class MultiscaleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             replace(animal, evidence_role="native_rl")
 
+    def test_paired_selection_conditions_use_generation_units_and_independent_seeds(self):
+        records = []
+        for seed in (4, 5):
+            run = MultiscaleRun(
+                str(seed),
+                "selection",
+                str(seed),
+                "engineered_adaptive_system",
+                "digital_evolution",
+                "DAL",
+                "navigation",
+                seed,
+            )
+            records.append(run)
+            for level, value in (("baseline", 3), ("restricted", seed)):
+                records.append(
+                    ScaleMeasurement(
+                        run.run_id,
+                        "intergenerational_evolution",
+                        "generation",
+                        10,
+                        11,
+                        "focal_fitness",
+                        "DAL_fitness",
+                        {"selection": level},
+                        value,
+                        10,
+                        str(seed) * 64,
+                    )
+                )
+
+        def compare(rows):
+            return compare_measurements(
+                rows,
+                metric="focal_fitness",
+                control={"selection": "baseline"},
+                treatment={"selection": "restricted"},
+                units=["4", "5"],
+            )
+
+        self.assertEqual(compare(records)["mean_effect"], 1.5)
+        for missing_or_shared in (None, 4):
+            rows = list(records)
+            rows[3] = replace(rows[3], seed=missing_or_shared)
+            with self.assertRaisesRegex(ValueError, "seed"):
+                compare(rows)
+
     def test_cli_stream_and_explicit_factorial_endpoint(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "arms.jsonl"
@@ -216,6 +278,8 @@ class MultiscaleTests(unittest.TestCase):
             unit = root / "index-1"
             unit.mkdir()
             arms = {}
+            payload_bytes = b"synthetic archived payload"
+            payload_sha256 = hashlib.sha256(payload_bytes).hexdigest()
             for phase, n in (("common", 2), ("continued", 4), ("reset", 4)):
                 stage = unit / f"{phase}-{n:09d}"
                 stage.mkdir()
@@ -231,8 +295,13 @@ class MultiscaleTests(unittest.TestCase):
                     "index": 1,
                     "seed": 7,
                     "boundary": 2,
-                    "common_payload_sha256": "b" * 64,
+                    "common_payload_sha256": payload_sha256,
                     "common_state_sha256": "a" * 64,
+                    "intervened_state_sha256": ("c" if phase == "reset" else "a") * 64,
+                    "carry_before": native_state_snapshot([1]),
+                    "carry_after_intervention": native_state_snapshot(
+                        None if phase == "reset" else [1]
+                    ),
                     "intervention_paths": [["agent_state", "carry"]] if phase == "reset" else [],
                 }
                 ids = {
@@ -256,14 +325,15 @@ class MultiscaleTests(unittest.TestCase):
                 )
             native = unit / "common-000000002/native"
             native.mkdir()
+            (native / "payload.bin").write_bytes(payload_bytes)
             write_json(
                 native / "manifest.json",
                 {
                     "format": "native-checkpoint-v1",
                     "codec": "local-pickle5-zlib6",
-                    "bytes": 100,
+                    "bytes": len(payload_bytes),
                     "checkpoint_sha256": "a" * 64,
-                    "payload_sha256": "b" * 64,
+                    "payload_sha256": payload_sha256,
                 },
             )
             summary = summarize_carry_pair(arms["continued"], arms["reset"], boundary=2, endpoint=4)
@@ -281,12 +351,27 @@ class MultiscaleTests(unittest.TestCase):
             before = {p: file_digest(p) for p in root.rglob("*") if p.is_file()}
             rows = archived_carry_records(root)
             self.assertEqual(len(rows), 3)
+            self.assertEqual(rows[1].history_sha256, payload_sha256)
             self.assertEqual(rows[2].value - rows[1].value, 2.0)
             with self.assertRaises(ValueError):
                 factorial_effects(rows, units=["1"])
             self.assertEqual(before, {p: file_digest(p) for p in root.rglob("*") if p.is_file()})
+            manifest_path = native / "manifest.json"
+            manifest = json.loads(manifest_path.read_bytes())
+            manifest["checkpoint_sha256"] = "e" * 64
+            write_json(manifest_path, manifest, overwrite=True)
+            self.assertEqual(archived_carry_records(root)[1].history_sha256, payload_sha256)
+            (native / "payload.bin").write_bytes(payload_bytes[::-1])
+            with self.assertRaisesRegex(ValueError, "checkpoint bytes"):
+                archived_carry_records(root)
+            (native / "payload.bin").write_bytes(payload_bytes)
             path = unit / "reset-000000004/stage.json"
             corrupted = json.loads(path.read_bytes())
+            corrupted["metadata"]["intervention_paths"] = []
+            write_json(path, corrupted, overwrite=True)
+            with self.assertRaisesRegex(ValueError, "intervention"):
+                archived_carry_records(root)
+            corrupted["metadata"]["intervention_paths"] = [["agent_state", "carry"]]
             corrupted["metadata"]["boundary"] = 1
             write_json(path, corrupted, overwrite=True)
             with self.assertRaisesRegex(ValueError, "checkpoint|boundary"):

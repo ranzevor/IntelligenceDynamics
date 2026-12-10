@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from zipfile import BadZipFile
 
+from ..native import native_state_snapshot
 from ..records import MultiscaleRun, ScaleMeasurement
 from ..storage import digest, file_digest, loads
 from ..validation import integer
@@ -44,6 +45,23 @@ def _stage(directory, phase, step, identity):
     return stage["metadata"], traces
 
 
+def _check_carry_intervention(meta, phase):
+    before = meta["carry_before"]
+    after = native_state_snapshot(None) if phase == "reset" else before
+    changed = before != after
+    if (
+        meta["carry_after_intervention"] != after
+        or meta["intervention_paths"] != ([["agent_state", "carry"]] if changed else [])
+        or not all(
+            isinstance(meta.get(k), str) and re.fullmatch(r"[0-9a-f]{64}", meta[k])
+            for k in ("common_state_sha256", "intervened_state_sha256")
+        )
+        or (meta["intervened_state_sha256"] != meta["common_state_sha256"]) != changed
+    ):
+        raise ValueError("archived carry intervention contradicts its before/after state")
+    return changed
+
+
 def archived_carry_records(directory):
     """Derive two observed continue-learning arms per unit without decoding checkpoints."""
     root = Path(directory)
@@ -76,32 +94,41 @@ def archived_carry_records(directory):
             endpoint,
         ) or common["index"] != index:
             raise ValueError("archived unit identity or boundary differs")
-        manifest = loads(
-            (unit / f"common-{boundary:09d}" / "native" / "manifest.json").read_bytes()
-        )
+        native = unit / f"common-{boundary:09d}" / "native"
+        manifest = loads((native / "manifest.json").read_bytes())
         if manifest["format"] != "native-checkpoint-v1" or not all(
             isinstance(manifest.get(k), str) and re.fullmatch(r"[0-9a-f]{64}", manifest[k])
             for k in ("payload_sha256", "checkpoint_sha256")
         ):
             raise ValueError("invalid native checkpoint manifest")
-        arms, sources = {}, []
+        payload = native / "payload.bin"
+        if (
+            integer(manifest["bytes"], "checkpoint bytes", minimum=1) != payload.stat().st_size
+            or file_digest(payload) != manifest["payload_sha256"]
+        ):
+            raise ValueError("common checkpoint bytes differ from their manifest")
+        arms, branch_metadata = {}, {}
         for phase in ("continued", "reset"):
             meta, traces = _stage(unit, phase, endpoint, identity)
-            allowed = [[], [["agent_state", "carry"]]] if phase == "reset" else [[]]
             if (
                 meta["boundary"] != boundary
                 or meta["common_payload_sha256"] != manifest["payload_sha256"]
-                or meta["intervention_paths"] not in allowed
             ):
                 raise ValueError("archived arm intervention or common checkpoint differs")
             if any(a.tobytes() != traces[k][:boundary].tobytes() for k, a in history.items()):
                 raise ValueError("archived arm differs from the common prehistory")
-            sources.append(meta["common_state_sha256"])
+            applied = _check_carry_intervention(meta, phase)
+            if phase == "reset" and "intervention_applied" in root_row:
+                if root_row["intervention_applied"] is not applied or root_row["carry"] != {
+                    k: meta[k]
+                    for k in ("carry_before", "carry_after_intervention", "carry_after_first_step")
+                }:
+                    raise ValueError("archived confirmation disagrees with the carry intervention")
+            branch_metadata[phase] = meta
             arms[phase] = traces
-        if (
-            not isinstance(sources[0], str)
-            or not re.fullmatch(r"[0-9a-f]{64}", sources[0])
-            or sources[0] != sources[1]
+        if any(
+            branch_metadata["continued"][k] != branch_metadata["reset"][k]
+            for k in ("common_state_sha256", "carry_before")
         ):
             raise ValueError("archived arms started from different native states")
         pair = summarize_carry_pair(
@@ -136,7 +163,7 @@ def archived_carry_records(directory):
                     {"carry": carry, "learning": "continue"},
                     pair[phase]["post_boundary_mean_reward"],
                     boundary,
-                    manifest["checkpoint_sha256"],
+                    manifest["payload_sha256"],
                 )
             )
     inference = confirm_carry_effects(results, indices=indices)

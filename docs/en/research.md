@@ -116,6 +116,8 @@ Multiple-hypothesis analyses should prespecify priorities and multiplicity handl
 
 ### Comparing systems
 
+A single observation records the configuration, environment, trajectory, and phenomenon to replicate. Repeat within an implementation and environment using independent seeds and report every prespecified unit. To test robustness, vary the environment, resource budget, or implementation within a mechanism scale and report effects and failure conditions separately.
+
 First estimate a within-system response using matched units and the same mechanism scale, clock, endpoint, and window. Compare independent study estimates across systems only when the intervention, measurement units, and support admit the same interpretation. A digital selection experiment addresses the origin of a rule. A within-agent perturbation addresses its behavioral effect. Observations in a lineage can test whether a proposed organization occurs in nature. Report which of these questions the evidence answers.
 
 ### Factorial follow-up from the common checkpoint (proposal)

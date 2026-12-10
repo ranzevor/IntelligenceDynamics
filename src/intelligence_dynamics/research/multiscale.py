@@ -33,6 +33,8 @@ def _paired_table(records, metric, conditions, units):
         if isinstance(row, MultiscaleRun):
             if row.run_id in runs or row.unit_id in members or row.unit_id not in units:
                 raise ValueError("unexpected or duplicate experimental unit or run")
+            if row.system_kind == "engineered_adaptive_system" and row.seed is None:
+                raise ValueError("paired engineering units require independent seeds")
             runs[row.run_id] = row
             members[row.unit_id] = row
             continue
