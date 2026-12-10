@@ -145,6 +145,40 @@ class MultiscaleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lifecycle.carry_factorial(common, run_for(3), boundary=2, interactions=4)
 
+    def test_auxiliary_environment_diagnostic_is_not_a_reward_or_a_checkpoint(self):
+        from unittest.mock import patch
+
+        lifecycle, _, environment = make_lifecycle()
+        common = lifecycle.run(lifecycle.start(seed=3), interactions=3)
+        original_step = environment._step
+
+        def with_missing_diagnostic(state, action):
+            next_state, (obs, reward, term, trunc, extra) = original_step(state, action)
+            return next_state, (obs, reward, term, trunc, {**extra, "diagnostic": float("nan")})
+
+        with patch.object(environment, "_step", side_effect=with_missing_diagnostic):
+            rows = lifecycle.carry_factorial(common, run_for(3), boundary=3, interactions=4)
+            with self.assertRaises(ValueError):
+                lifecycle.run(common, interactions=1)
+        self.assertEqual(len(rows), 9)
+        self.assertTrue(all(row.value is not None for row in rows[1:]))
+
+    def test_failed_arm_preserves_the_callers_checkpoint(self):
+        from unittest.mock import patch
+
+        lifecycle, _, _ = make_lifecycle()
+        common = lifecycle.run(lifecycle.start(seed=3), interactions=3)
+        identity = common.sha256
+
+        def fail_after_mutation(state, *, learning):
+            state.agent_state.params["weight"] += 1
+            raise RuntimeError("interrupted transition")
+
+        with patch.object(lifecycle.executor, "step", side_effect=fail_after_mutation):
+            with self.assertRaisesRegex(RuntimeError, "interrupted transition"):
+                lifecycle.carry_factorial(common, run_for(3), boundary=3, interactions=4)
+        self.assertEqual(common.sha256, identity)
+
     def test_generation_clock_and_unpaired_biological_observation(self):
         lineage = MultiscaleRun(
             "line",

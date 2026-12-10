@@ -113,24 +113,34 @@ class NativeLifecycle:
             branch = common
             if carry == "reset" and read_field(common.state, ("agent_state", "carry")) is not None:
                 branch = self.intervene(common, {("agent_state", "carry"): None})
+            branch_identity = history if branch is common else branch.sha256
             for learning in ("freeze", "continue"):
-                final = self.run(branch, interactions=interactions, learning=learning == "continue")
-                if final.state.total_steps != boundary + interactions:
+                state = deepcopy(branch.state)
+                rewards = []
+                updates = 0
+                for _ in range(interactions):
+                    if state.terminated:
+                        break
+                    state, transition = self.executor.step(state, learning=learning == "continue")
+                    rewards.append(transition.reward)
+                    updates += int(transition.audit.learned)
+                if state.total_steps != boundary + interactions:
                     raise ValueError("native arm terminated before the specified endpoint")
-                transitions = final.history[boundary:]
+                if branch.sha256 != branch_identity:
+                    raise ValueError("native execution mutated its branch checkpoint")
                 condition = {"carry": carry, "learning": learning}
                 for scale, metric, unit, value in (
                     (
                         "real_time_control",
                         "mean_reward",
                         "reward/interaction",
-                        mean(t.reward for t in transitions),
+                        mean(rewards),
                     ),
                     (
                         "individual_learning",
                         "learning_updates",
                         "optimizer_update",
-                        sum(t.audit.learned for t in transitions),
+                        updates,
                     ),
                 ):
                     rows.append(
@@ -139,7 +149,7 @@ class NativeLifecycle:
                             scale,
                             "interaction",
                             boundary,
-                            final.state.total_steps,
+                            state.total_steps,
                             metric,
                             unit,
                             condition,
