@@ -41,6 +41,34 @@ def _tail_probability(successes, count, target):
     return (low + high) / 2
 
 
+def exact_effect_summary(effects):
+    """Count positive paired effects among all specified units, including ties."""
+    effects = [real(value, "effect") for value in sequence(effects, "effects")]
+    if not effects:
+        raise ValueError("at least one paired effect is required")
+    count = len(effects)
+    positives = sum(value > 0 for value in effects)
+    zeros = sum(value == 0 for value in effects)
+    return {
+        "sample_count": count,
+        "positive_count": positives,
+        "zero_count": zeros,
+        "negative_count": count - positives - zeros,
+        "mean_effect": statistics.mean(effects),
+        "one_sided_sign_test": {
+            "null_positive_probability": 0.5,
+            "p_value": _binomial_tail(positives, count, 0.5),
+        },
+        "positive_fraction_interval": {
+            "method": "Clopper-Pearson",
+            "confidence_level": 0.95,
+            "sidedness": "two-sided",
+            "lower": _tail_probability(positives, count, 0.025) if positives else 0.0,
+            "upper": _tail_probability(positives + 1, count, 0.975) if positives < count else 1.0,
+        },
+    }
+
+
 def confirm_carry_effects(results, *, indices):
     """Apply the mean-positive and one-sided exact sign-test criterion."""
     indices = sequence(indices, "indices")
@@ -68,30 +96,20 @@ def confirm_carry_effects(results, *, indices):
     if set(rows) != set(indices) or len(identities) != 1:
         raise ValueError("results require every expected index and one run identity")
     effects = [rows[index]["effect"] for index in indices]
-    count = len(effects)
-    positives = sum(value > 0 for value in effects)
-    mean = statistics.mean(effects)
-    p_value = _binomial_tail(positives, count, 0.5)
-    lower = _tail_probability(positives, count, 0.025) if positives else 0.0
-    upper = _tail_probability(positives + 1, count, 0.975) if positives < count else 1.0
+    summary = exact_effect_summary(effects)
+    mean = summary["mean_effect"]
     return json_value(
         {
             "run_identity": next(iter(identities)),
             "samples": [rows[index] for index in indices],
-            "sample_count": count,
-            "positive_count": positives,
-            "zero_count": sum(value == 0 for value in effects),
+            "sample_count": summary["sample_count"],
+            "positive_count": summary["positive_count"],
+            "zero_count": summary["zero_count"],
             "mean_paired_reward_effect": mean,
-            "one_sided_sign_test": {"null_positive_probability": 0.5, "p_value": p_value},
-            "positive_fraction_interval": {
-                "method": "Clopper-Pearson",
-                "confidence_level": 0.95,
-                "sidedness": "two-sided",
-                "lower": lower,
-                "upper": upper,
-            },
+            "one_sided_sign_test": summary["one_sided_sign_test"],
+            "positive_fraction_interval": summary["positive_fraction_interval"],
             "criterion": {"alpha": 0.05, "mean_effect_threshold": 0.0},
-            "criterion_met": mean > 0 and p_value <= 0.05,
+            "criterion_met": mean > 0 and summary["one_sided_sign_test"]["p_value"] <= 0.05,
         }
     )
 

@@ -148,6 +148,11 @@ class BranchComparison:
     continued_updates: int
     intervened_updates: int
 
+    @property
+    def treatment_minus_control(self):
+        """Accuracy in the intervened arm minus accuracy in the continued arm."""
+        return self.intervened_accuracy - self.continued_accuracy
+
 
 def compare_branches(config, rule, *, boundary, mode="plastic", seed=0, intervention="freeze"):
     """Branch before action boundary; delta is continued minus intervened accuracy."""

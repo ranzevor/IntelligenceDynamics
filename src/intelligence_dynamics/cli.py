@@ -15,7 +15,7 @@ from pathlib import Path
 from . import __version__
 from .adapters import DalScale, dal_rows, forager_npz_records, npz_records
 from .metrics import observations
-from .records import ComputationCounters, RunMetadata, StepRecord
+from .records import ComputationCounters, MultiscaleRun, RunMetadata, ScaleMeasurement, StepRecord
 from .research import (
     LearningRule,
     SearchConfig,
@@ -25,6 +25,8 @@ from .research import (
     run_episode,
     run_study,
 )
+from .research.archive import archived_carry_records
+from .research.multiscale import compare_measurements, factorial_effects, validate_measurement
 from .runtime import Artifact, BatchTarget, job_spec, run_command
 from .storage import (
     canonical_bytes,
@@ -94,12 +96,14 @@ def validate_stream(records):
     for record in records:
         name = type(record).__name__
         counts[name] = counts.get(name, 0) + 1
-        if isinstance(record, RunMetadata):
+        if isinstance(record, (RunMetadata, MultiscaleRun)):
             if record.run_id in runs:
                 raise ValueError("run metadata must be unique")
             runs[record.run_id] = record
+        elif isinstance(record, ScaleMeasurement):
+            validate_measurement(runs.get(record.run_id), record)
         elif isinstance(record, StepRecord):
-            if record.run_id not in runs:
+            if not isinstance(runs.get(record.run_id), RunMetadata):
                 raise ValueError("step requires preceding run metadata")
             if record.run_id in previous:
                 step, lifetime = previous[record.run_id]
@@ -108,8 +112,8 @@ def validate_stream(records):
                         "steps must increase and lifetimes cannot decrease within a run"
                     )
             previous[record.run_id] = record.step, record.lifetime
-        elif hasattr(record, "run_id") and record.run_id not in runs:
-            raise ValueError("record references an unknown run")
+        elif hasattr(record, "run_id") and not isinstance(runs.get(record.run_id), RunMetadata):
+            raise ValueError("record requires its preceding protocol 0.1 run")
     if not runs:
         raise ValueError("stream requires run metadata")
     return {"runs": len(runs), "records": sum(counts.values()), "record_types": counts}
@@ -138,6 +142,24 @@ def _parser():
     study = commands.add_parser("study", help="run a configured synthetic learning-rule study")
     study.add_argument("config", type=Path)
     study.add_argument("output", type=Path)
+    archived = commands.add_parser(
+        "carry-records", help="read completed pilot or confirmation arms as 0.2 records"
+    )
+    archived.add_argument("study_directory", type=Path)
+    archived.add_argument("output", type=Path)
+    contrast = commands.add_parser(
+        "compare-scale", help="estimate a treatment-minus-control contrast"
+    )
+    contrast.add_argument("input", type=Path)
+    contrast.add_argument("--metric", required=True)
+    contrast.add_argument("--control", required=True, help="JSON object of control factor levels")
+    contrast.add_argument(
+        "--treatment", required=True, help="JSON object of treatment factor levels"
+    )
+    contrast.add_argument("--units", nargs="+", required=True)
+    factorial = commands.add_parser("carry-factorial", help="summarize four measured native arms")
+    factorial.add_argument("input", type=Path)
+    factorial.add_argument("--units", nargs="+", required=True)
     convert = commands.add_parser("convert", help="convert a native measurement file")
     convert.add_argument("format", choices=("dal-csv", "forager-npz", "array-npz"))
     convert.add_argument("input", type=Path)
@@ -171,10 +193,31 @@ def main(argv=None):
         elif args.command in {"validate", "summarize"}:
             records = list(read_records(args.input))
             result = validate_stream(records)
-            if args.command == "summarize":
+            if args.command == "summarize" and any(isinstance(r, RunMetadata) for r in records):
                 result["capability"] = observations(
                     record.capability for record in records if isinstance(record, StepRecord)
                 )
+            if args.command == "summarize" and any(isinstance(r, MultiscaleRun) for r in records):
+                result["measurements_by_scale"] = {}
+                for row in records:
+                    if isinstance(row, ScaleMeasurement):
+                        counts = result["measurements_by_scale"]
+                        counts[row.mechanism_scale] = counts.get(row.mechanism_scale, 0) + 1
+        elif args.command == "carry-records":
+            if args.output.resolve().is_relative_to(args.study_directory.resolve()):
+                raise ValueError("write the derived 0.2 stream outside the archived study")
+            count = write_records(args.output, archived_carry_records(args.study_directory))
+            result = {"records": count, "output": args.output.name}
+        elif args.command == "compare-scale":
+            result = compare_measurements(
+                read_records(args.input),
+                metric=args.metric,
+                units=args.units,
+                control=loads(args.control),
+                treatment=loads(args.treatment),
+            )
+        elif args.command == "carry-factorial":
+            result = factorial_effects(read_records(args.input), units=args.units)
         elif args.command == "study":
             config = configuration(
                 args.config,

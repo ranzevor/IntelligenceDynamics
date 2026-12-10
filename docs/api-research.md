@@ -331,3 +331,9 @@ print(result["positive_count"], result["criterion_met"])
 ```
 
 `summarize_confirmation_pair(continued, reset, *, boundary=150000, endpoint=300000)` 接收与循环状态试点相同的五条 NumPy 轨迹，在配对汇总中增加边界后前 1,024 次交互和其余区间的平均奖励差。边界后必须包含超过 1,024 次交互。科学判据见[确认实验设计](carry-confirmation.md)。
+
+## 10. 多尺度配对比较
+
+`research.multiscale.compare_measurements(records, *, metric, control, treatment, units)` 在只改变一个因子的条件下返回处理减对照。事先列定独立单位，逐单位在同一窗口内比较每臂的一个观测值。正号表示终点数值较高。单侧精确二项尾概率采用零假设正效应概率 0.5，零值计入分母。双侧 95% Clopper–Pearson 区间针对正效应比例。实质判据在取得结果前选定。旧合成分支 API 提供同方向的 `treatment_minus_control`，并保留原有 `delta` 的语义。
+
+`research.multiscale.factorial_effects(records, *, units)` 使用循环状态与学习模式的四种组合，分别输出冻结及继续学习时的重置减保留，再按单位计算继续学习效应差减去冻结效应差。`adapters.dal_generation_measurements(lines, run, condition=...)` 以世代为单位读取焦点适应度。`research.archive.archived_carry_records(path)` 读取已完成的试点或确认目录，核对运行、阶段、NPZ 类型与字节、共同前史、检查点引用及已报告终点。返回这些种子实际经历的继续学习两臂；原实验未观测冻结臂。

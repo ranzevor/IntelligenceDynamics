@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Iterable
 from zipfile import BadZipFile
 
-from .records import StepRecord
+from .records import MultiscaleRun, ScaleMeasurement, StepRecord
 from .validation import integer, json_value, number, text
 
 
@@ -42,11 +42,7 @@ _DAL_FIELDS = (
 )
 
 
-def dal_rows(lines: Iterable[str], *, run_id: str, scale: DalScale) -> Iterable[StepRecord]:
-    """Convert eleven leading DAL CSV columns and trailing trial scores."""
-    text(run_id, "run_id")
-    if not isinstance(scale, DalScale):
-        raise ValueError("scale must be DalScale")
+def _dal_generations(lines):
     previous = -1
     for line_number, parts in enumerate(csv.reader(lines, strict=True), 1):
         if len(parts) < 11 or any(not p.strip() for p in parts):
@@ -80,7 +76,35 @@ def dal_rows(lines: Iterable[str], *, run_id: str, scale: DalScale) -> Iterable[
             except ValueError as exc:
                 raise ValueError(f"DAL row {line_number}: invalid trial score") from exc
         native["learning_progress"] = progress
-        capability = native.pop("focal_fitness")
+        yield native
+
+
+def dal_generation_measurements(lines, run, *, condition):
+    """Measure focal fitness once per native generation under a selection condition."""
+    if not isinstance(run, MultiscaleRun) or run.evidence_role != "digital_evolution":
+        raise ValueError("DAL generations require a digital evolution run")
+    for native in _dal_generations(lines):
+        generation = native["generation"]
+        yield ScaleMeasurement(
+            run.run_id,
+            "intergenerational_evolution",
+            "generation",
+            generation,
+            generation + 1,
+            "focal_fitness",
+            "DAL_fitness",
+            condition,
+            native["focal_fitness"],
+        )
+
+
+def dal_rows(lines: Iterable[str], *, run_id: str, scale: DalScale) -> Iterable[StepRecord]:
+    """Convert eleven leading DAL CSV columns and trailing trial scores to legacy steps."""
+    text(run_id, "run_id")
+    if not isinstance(scale, DalScale):
+        raise ValueError("scale must be DalScale")
+    for native in _dal_generations(lines):
+        generation, capability = native["generation"], native.pop("focal_fitness")
         step = generation * scale.interactions
         yield StepRecord(
             run_id,

@@ -2,12 +2,24 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field, fields
 from typing import Any
 
 from .validation import integer, json_value, number, text
 
 PROTOCOL_VERSION = "0.1"
+MULTISCALE_VERSION = "0.2"
+SCALE_CLOCKS = {
+    "real_time_control": ("interaction", "time_tick"),
+    "individual_learning": ("interaction", "update", "time_tick"),
+    "intergenerational_evolution": ("generation",),
+}
+EVIDENCE_SYSTEMS = {
+    "biological_observation": "natural_living_system",
+    "digital_evolution": "engineered_adaptive_system",
+    "native_rl": "engineered_adaptive_system",
+}
 
 
 def _optional(value: Any, name: str, validator, **bounds) -> None:
@@ -252,9 +264,81 @@ class InterventionRecord:
         object.__setattr__(self, "details", _mapping(self.details, "details"))
 
 
-RECORD_TYPES = {
-    cls.__name__: cls for cls in (RunMetadata, StepRecord, AdaptationEvent, InterventionRecord)
-}
+@dataclass(frozen=True)
+class MultiscaleRun:
+    run_id: str
+    study_id: str
+    unit_id: str
+    system_kind: str
+    evidence_role: str
+    system_name: str
+    environment_name: str
+    seed: int | None = None
+    protocol_version: str = MULTISCALE_VERSION
+
+    def __post_init__(self):
+        for name in (
+            "run_id",
+            "study_id",
+            "unit_id",
+            "system_kind",
+            "evidence_role",
+            "system_name",
+            "environment_name",
+        ):
+            text(getattr(self, name), name)
+        if self.protocol_version != MULTISCALE_VERSION:
+            raise ValueError("MultiscaleRun requires protocol 0.2")
+        if EVIDENCE_SYSTEMS.get(self.evidence_role) != self.system_kind:
+            raise ValueError("evidence role does not match the measured system")
+        if self.seed is not None or self.evidence_role == "native_rl":
+            integer(self.seed, "seed")
+
+
+@dataclass(frozen=True)
+class ScaleMeasurement:
+    run_id: str
+    mechanism_scale: str
+    clock: str
+    start: int
+    stop: int
+    metric: str
+    unit: str
+    condition: dict[str, str]
+    value: float | None
+    boundary: int | None = None
+    history_sha256: str | None = None
+    protocol_version: str = MULTISCALE_VERSION
+
+    def __post_init__(self):
+        for name in ("run_id", "mechanism_scale", "clock", "metric", "unit"):
+            text(getattr(self, name), name)
+        if self.protocol_version != MULTISCALE_VERSION:
+            raise ValueError("ScaleMeasurement requires protocol 0.2")
+        if self.clock not in SCALE_CLOCKS.get(self.mechanism_scale, ()):
+            raise ValueError("clock does not measure this mechanism scale")
+        integer(self.start, "start")
+        integer(self.stop, "stop", minimum=self.start + 1)
+        _optional(self.value, "value", number)
+        factors = _mapping(self.condition, "condition")
+        for key, value in factors.items():
+            text(key, "condition factor")
+            text(value, key)
+        object.__setattr__(self, "condition", factors)
+        if self.boundary is None and self.history_sha256 is None:
+            return
+        integer(self.boundary, "boundary")
+        if (
+            self.boundary > self.start
+            or not isinstance(self.history_sha256, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", self.history_sha256)
+        ):
+            raise ValueError("paired measurement requires matching prehistory and window boundary")
+
+
+LEGACY_TYPES = (RunMetadata, StepRecord, AdaptationEvent, InterventionRecord)
+MULTISCALE_TYPES = (MultiscaleRun, ScaleMeasurement)
+RECORD_TYPES = {cls.__name__: cls for cls in (*LEGACY_TYPES, *MULTISCALE_TYPES)}
 
 
 def to_object(record: Any) -> dict[str, Any]:

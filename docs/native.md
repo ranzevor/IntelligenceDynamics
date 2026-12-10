@@ -200,3 +200,14 @@ def continue_carry_branches(lifecycle, common, store, *, additional=3):
 字段路径可使用 dataclass 字段、可变映射键、序列索引和命名元组字段名。重叠路径、计数器修改、无变化的 reset、缺失字段或非选中字段变化均被拒绝。嵌套不可变 Mapping 不支持替换；命名元组替换保留实际类型。共同历史比较包括字段类型、数值和数组身份，缺失边界直接报错。
 
 终止或截断后 `run` 停止追加交互。原生方法的异常向调用者传播；检查点目录中的已写文件不会作为成功结果使用。
+
+## 从共同检查点运行四臂
+
+`lifecycle.carry_factorial(common, run, boundary=B, interactions=N)` 返回一个 0.2 单位与八个观测。每臂报告平均每步奖励与实际执行的优化器更新数。重置只清除当前循环状态，冻结停止优化器更新，仍执行动作、写入回放并推进原生时钟。未完成预定窗口会显式报错。若循环状态原本为空，保留该次空操作。
+
+在原实验的 Linux CPU 环境和固定上游源码中，可从种子 25 的共同检查点执行短程延续。输出父目录须存在，新输出路径应位于原始数据和两份源码之外。
+
+```sh
+python -B tools/run_carry_factorial.py --upstream ../continual-foragax-agents --archive ../carry-confirmation --indices 25 --steps 4 --output ../four-arms.jsonl
+python -B -m intelligence_dynamics carry-factorial ../four-arms.jsonl --units 25
+```

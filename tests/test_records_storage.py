@@ -213,7 +213,7 @@ class SchemaTests(unittest.TestCase):
         from intelligence_dynamics.schema import record_schema
 
         schema = record_schema()
-        self.assertEqual(len(schema["oneOf"]), 4)
+        self.assertEqual(len(schema["oneOf"]), 6)
         for name in ("RunMetadata", "StepRecord", "AdaptationEvent", "InterventionRecord"):
             self.assertFalse(schema["$defs"][name]["additionalProperties"])
             self.assertIn("protocol_version", schema["$defs"][name]["required"])

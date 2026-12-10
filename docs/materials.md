@@ -51,6 +51,6 @@ These works provide research questions and methodological context. See [research
 
 ## 图形 / Artwork
 
-`assets/brand.png` 是项目标识，`assets/cover.png` 是项目概念图。封面表现三类适应系统的概念联系。README 徽章由 Shields.io 以 flat SVG 提供，分别链接 Python 要求、数据协议、许可与 CI 工作流；Python 徽章使用标准 Python 图标。
+`assets/brand.png` 是项目标识，`assets/cover.png` 是项目概念图。封面以三条轨迹表现适应系统的动态变化。README 徽章由 Shields.io 以 flat SVG 提供，分别链接 Python 要求、数据协议、许可与 CI 工作流；Python 徽章使用标准 Python 图标。
 
 `assets/brand.png` is the project mark and `assets/cover.png` is project conceptual artwork. The cover illustrates conceptual relationships among adaptive systems. Shields.io provides the README badges as flat SVGs linking to Python requirements, the data protocol, licensing, and the CI workflow. The Python badge uses the standard Python icon.

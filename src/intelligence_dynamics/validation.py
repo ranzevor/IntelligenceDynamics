@@ -88,6 +88,8 @@ src/intelligence_dynamics/research/__init__.py
 src/intelligence_dynamics/research/_validation.py
 src/intelligence_dynamics/research/causal.py
 src/intelligence_dynamics/research/carry.py
+src/intelligence_dynamics/research/archive.py
+src/intelligence_dynamics/research/multiscale.py
 src/intelligence_dynamics/research/confirmation.py
 src/intelligence_dynamics/research/criteria.py
 src/intelligence_dynamics/research/evaluation.py
@@ -125,6 +127,7 @@ tests/test_records_storage.py
 tests/test_release_tools.py
 tests/test_research_causal_support.py
 tests/test_research_carry.py
+tests/test_research_multiscale.py
 tests/test_research_criteria.py
 tests/test_research_policy.py
 tests/test_research_search.py
@@ -140,6 +143,7 @@ tools/check_maintenance.py
 tools/prepare_source.py
 tools/run_carry_confirmation.py
 tools/run_carry_study.py
+tools/run_carry_factorial.py
 tools/smoke_wheel.py
 """.split()
 )

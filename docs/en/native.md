@@ -200,3 +200,14 @@ def continue_carry_branches(lifecycle, common, store, *, additional=3):
 Field paths support dataclass fields, mutable mapping keys, sequence indices and namedtuple field names. Overlapping paths, counter changes, no-op resets, missing fields and changes outside selected fields are rejected. Nested immutable Mapping replacement is unsupported; namedtuple replacement retains its actual type. Common-history checks include field types, values and array identity. A missing boundary is an error.
 
 `run` stops adding interactions after termination or truncation. Exceptions from native methods propagate to the caller; partially written checkpoint files are not successful results.
+
+## Four continuations from a common checkpoint
+
+`lifecycle.carry_factorial(common, run, boundary=B, interactions=N)` returns one 0.2 unit and eight observations. Each arm reports mean reward per interaction and the number of optimizer updates that actually ran. Reset removes only the live carry. Freeze disables optimizer updates while retaining actions, replay insertion and the native clock. A short or terminated arm cannot stand in for the requested window. An already empty carry yields a no-op reset.
+
+With the archived study's Linux CPU environment and pinned upstream source, a short continuation from seed 25 can be run from the source tree. The output directory must already exist. The output path must be new and outside the archive and both source trees.
+
+```sh
+python -B tools/run_carry_factorial.py --upstream ../continual-foragax-agents --archive ../carry-confirmation --indices 25 --steps 4 --output ../four-arms.jsonl
+python -B -m intelligence_dynamics carry-factorial ../four-arms.jsonl --units 25
+```

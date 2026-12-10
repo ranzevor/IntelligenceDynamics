@@ -1,5 +1,11 @@
 # 版本 / Versions
 
+## 0.2.0（开发候选 / Unreleased）
+
+- 新增 JSONL 0.2 的系统、证据、机制尺度与测量窗口，以及按独立实验单位计算的处理减对照。原生 DRQN 可从共同检查点运行保留／重置与冻结／继续学习四臂。归档读取器验证旧轨迹并导出已观测的两臂。[研究设计](docs/research.md)
+- JSONL 0.1、已完成的 0.1.x 原生运行以及 `native-checkpoint-v1` 保持可读。新测量使用独立记录类型。[数据契约](docs/data.md)
+- JSONL 0.2 identifies the system, evidence, mechanism scale, and measurement window. Paired inference uses independent units. Native DRQN supports four arms from one checkpoint, and the archive reader exports the two arms observed in earlier studies. JSONL 0.1 and native checkpoint v1 remain readable. [Research design](docs/en/research.md) · [Data contract](docs/en/data.md)
+
 ## 0.1.1
 
 - **生命周期状态 / Lifecycle status:** `maintained`

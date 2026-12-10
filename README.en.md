@@ -6,15 +6,15 @@
 
 [中文](README.md) · [Issues](https://github.com/ranzevor/IntelligenceDynamics/issues) · [Installation and use](docs/en/software.md) · [Research questions](docs/en/research.md) · [Data contract](docs/en/data.md) · [API](docs/en/api-research.md)
 
-[![Python 3.10 and later](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)](pyproject.toml) [![JSONL protocol 0.1](https://img.shields.io/badge/JSONL-0.1-blue?style=flat)](docs/en/data.md) [![Apache-2.0 license](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat)](LICENSE) [![CI main](https://img.shields.io/github/actions/workflow/status/ranzevor/IntelligenceDynamics/ci.yml?branch=main&style=flat&label=CI)](https://github.com/ranzevor/IntelligenceDynamics/actions/workflows/ci.yml)
+[![Python 3.10 and later](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)](pyproject.toml) [![JSONL protocols 0.1 and 0.2](https://img.shields.io/badge/JSONL-0.1%20%2B%200.2-blue?style=flat)](docs/en/data.md) [![Apache-2.0 license](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat)](LICENSE) [![CI main](https://img.shields.io/github/actions/workflow/status/ranzevor/IntelligenceDynamics/ci.yml?branch=main&style=flat&label=CI)](https://github.com/ranzevor/IntelligenceDynamics/actions/workflows/ci.yml)
 
-![Conceptual illustration of three adaptive-system trajectories converging into a dynamical orbit](assets/cover.png)
+![Conceptual illustration of three trajectories converging into a dynamical orbit](assets/cover.png)
 
-Version **0.1.1**. See the [version notes](CHANGELOG.md).
+Development candidate **0.2.0**. See the [version notes](CHANGELOG.md).
 
 ## Purpose
 
-IntelligenceDynamics asks whether engineered learners, evolutionary systems, and biological controllers develop comparable adaptive mechanisms under partial observability, environmental change, and resource constraints.
+IntelligenceDynamics compares natural living systems with engineered adaptive systems under partial observability, environmental change, and resource constraints. Measurements distinguish real-time control, individual learning, and intergenerational evolution. Digital evolution models test how rules arise under selection. Native reinforcement learning tests within-agent interventions. Biological evidence describes organization and behavior in living systems.
 
 The tools measure capability, computation, memory, and continuing plasticity separately, then use paired interventions to compare mechanisms. Synthetic cue tasks provide a small, deterministic entry point for algorithm experiments.
 

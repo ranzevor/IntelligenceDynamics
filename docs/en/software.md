@@ -43,6 +43,16 @@ python -m pip install -r requirements-arrays.txt
 
 Successful commands return 0; command or data errors return 2. A failed local program, invalid artifact, or timeout returns 1. Structured results go to standard output and command errors to standard error. Success messages show output filenames without parent directories; errors hide known input paths and the home directory. Files are still written to the requested locations.
 
+### Read a completed native pair
+
+The following commands read two observed learning-enabled arms from each of the eight confirmation seeds. The output path must be new.
+
+```sh
+python -B -m intelligence_dynamics carry-records ../carry-confirmation ../paired.jsonl
+python -B -m intelligence_dynamics validate ../paired.jsonl
+python -B -m intelligence_dynamics compare-scale ../paired.jsonl --metric mean_reward --control '{"carry":"retain","learning":"continue"}' --treatment '{"carry":"reset","learning":"continue"}' --units 25 26 27 28 29 30 31 32
+```
+
 ## Native data conversion
 
 Convert the DAL example data:
@@ -101,21 +111,21 @@ Build a local wheel as shown under [Build](#build). Example configurations and i
 In a fresh virtual environment, install from the directory containing the wheel:
 
 ```bash
-python -m pip install --no-index --no-deps intelligence_dynamics-0.1.1-py3-none-any.whl
+python -m pip install --no-index --no-deps intelligence_dynamics-0.2.0-py3-none-any.whl
 intelligence-dynamics demo demo.jsonl
 intelligence-dynamics validate demo.jsonl
 intelligence-dynamics summarize demo.jsonl
 ```
 
-To upgrade an existing `0.1.0` virtual environment in place:
+To test an in-place upgrade from 0.1.x using the candidate wheel:
 
 ```bash
-python -m pip install --upgrade --no-index --no-deps intelligence_dynamics-0.1.1-py3-none-any.whl
+python -m pip install --upgrade --no-index --no-deps intelligence_dynamics-0.2.0-py3-none-any.whl
 ```
 
 The core wheel has no additional runtime dependencies. Install optional NPZ and native dependencies as described in this guide and the native-interface guide. Call the Python API with `import intelligence_dynamics` inside the environment; module and console commands are equivalent.
 
-Software version `0.1.1` identifies the Python package, CLI, and accompanying documentation. Measurement streams keep `protocol_version: "0.1"`, and checkpoints keep `native-checkpoint-v1`. Existing `0.1.0` JSONL streams, queue databases, run logs, and checkpoints remain directly readable. When resuming an interrupted pilot or confirmation run with `--resume`, the runner recomputes the run identity and compares it with `run.json`. Registered file bytes, study configuration, upstream provenance, and runtime environment must match the original run. Completed `NPZ` traces and `summary.json` files remain readable across versions.
+The 0.2.0 candidate reads JSONL 0.1 and supports explicit 0.2 multiscale records. Native checkpoints keep `native-checkpoint-v1`. Existing `0.1.0` JSONL streams, queue databases, run logs, and checkpoints remain directly readable. When resuming an interrupted pilot or confirmation run with `--resume`, the runner recomputes the run identity and compares it with `run.json`. Registered file bytes, study configuration, upstream provenance, and runtime environment must match the original run. Completed `NPZ` traces and `summary.json` files remain readable across versions.
 
 Remove it with `python -m pip uninstall intelligence-dynamics`. Installation, upgrade, and removal do not migrate or delete existing JSONL, queue databases, run logs, or checkpoints. Keep those files and the wheel you used. Recover by reinstalling the saved wheel in an isolated environment and validating existing inputs first. See the [data contract](data.md) and [native interfaces](native.md) for data and checkpoint compatibility.
 

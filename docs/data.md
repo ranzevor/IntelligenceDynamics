@@ -2,7 +2,17 @@
 
 [English](en/data.md) · [首页](../README.md)
 
-## 测量流
+## JSONL 0.2
+
+每个独立单位先写一条 `MultiscaleRun`。`study_id` 标识各单位共享的设计及来源，`unit_id` 标识可在不同条件下配对的个体或谱系，`run_id` 关联测量。记录系统名与环境名。原生强化学习单位须给出种子，生物观测可省略种子。系统与证据的组合为 `natural_living_system / biological_observation`、`engineered_adaptive_system / native_rl` 和 `engineered_adaptive_system / digital_evolution`。
+
+一条 `ScaleMeasurement` 给出机制尺度、时钟、半开窗口 `[start, stop)`、指标、单位、由字符串键值组成的条件 `condition` 及有限数值或 `null`。实时控制使用交互步或采样时刻，个体学习使用交互步、更新次数或采样时刻，代际演化使用世代。采样间隔的时长由研究设计规定。DAL 的一个世代可包含多次评价交互，世代坐标保持原值。
+
+配对观测填写分支边界 `boundary` 与共同前史或检查点的 SHA-256，同一单位各臂共享该身份。次要窗口允许在干预后开始。非配对观测可同时省略这两个字段。推断须覆盖全部预定单位与实验臂，要求数值已观测，且设计、尺度、时钟、指标、单位及窗口一致。观察性差异的因果解释需要额外的干预设计依据。
+
+两种格式均使用下文的严格 UTF-8 解析与原子写入。旧记录保留原协议与 track。归档读取和验证仅访问源文件，`carry-records` 将实际观测到的臂写入独立的 0.2 流。
+
+## JSONL 0.1
 
 每行是一个 UTF-8 JSON 对象，必须包含 `record_type` 与 `protocol_version: "0.1"`。单条记录最多 1 MiB。重复键、未知字段、空行、非有限数、无效 UTF-8 和布尔型计数均为错误。
 
