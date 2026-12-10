@@ -3,7 +3,9 @@
 from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
+from statistics import mean
 
+from ..records import MultiscaleRun, ScaleMeasurement
 from ..validation import integer
 from ._state import state_differences, state_snapshot
 from ._values import canonical_path, field_path, read_field, replace_field
@@ -96,6 +98,67 @@ class NativeLifecycle:
 
     def start(self, *, seed=0):
         return NativeCheckpoint(self.executor.initialize(seed=seed))
+
+    def carry_factorial(self, common, run, *, boundary, interactions):
+        """Fork four DRQN arms at one checkpoint; emit observed 0.2 records."""
+        integer(boundary, "boundary")
+        integer(interactions, "interactions", minimum=1)
+        if not isinstance(run, MultiscaleRun) or run.evidence_role != "native_rl":
+            raise ValueError("carry factorial requires a native RL unit")
+        if not isinstance(common, NativeCheckpoint) or common.state.total_steps != boundary:
+            raise ValueError("common checkpoint does not end at the intervention boundary")
+        history = common.sha256
+        rows = [run]
+        for carry in ("retain", "reset"):
+            branch = common
+            if carry == "reset" and read_field(common.state, ("agent_state", "carry")) is not None:
+                branch = self.intervene(common, {("agent_state", "carry"): None})
+            branch_identity = history if branch is common else branch.sha256
+            for learning in ("freeze", "continue"):
+                state = deepcopy(branch.state)
+                rewards = []
+                updates = 0
+                for _ in range(interactions):
+                    if state.terminated:
+                        break
+                    state, transition = self.executor.step(state, learning=learning == "continue")
+                    rewards.append(transition.reward)
+                    updates += int(transition.audit.learned)
+                if state.total_steps != boundary + interactions:
+                    raise ValueError("native arm terminated before the specified endpoint")
+                if branch.sha256 != branch_identity:
+                    raise ValueError("native execution mutated its branch checkpoint")
+                condition = {"carry": carry, "learning": learning}
+                for scale, metric, unit, value in (
+                    (
+                        "real_time_control",
+                        "mean_reward",
+                        "reward/interaction",
+                        mean(rewards),
+                    ),
+                    (
+                        "individual_learning",
+                        "learning_updates",
+                        "optimizer_update",
+                        updates,
+                    ),
+                ):
+                    rows.append(
+                        ScaleMeasurement(
+                            run.run_id,
+                            scale,
+                            "interaction",
+                            boundary,
+                            state.total_steps,
+                            metric,
+                            unit,
+                            condition,
+                            value,
+                            boundary,
+                            history,
+                        )
+                    )
+        return rows
 
     def intervene(self, checkpoint, replacements):
         """Copy a checkpoint and replace only explicitly selected state fields."""

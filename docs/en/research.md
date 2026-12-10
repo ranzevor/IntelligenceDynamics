@@ -4,7 +4,7 @@
 
 ## 1. Scientific question
 
-IntelligenceDynamics asks a falsifiable question: when systems must adapt in partially observed, changing environments while paying computation and memory costs, do engineering, evolutionary search, and natural evolution produce similar dynamical organization and causal effects? The comparison concerns how information persists, computation is allocated, and learning changes behavior.
+IntelligenceDynamics compares natural living systems with engineered adaptive systems under partial observability, environmental change, and resource constraints. Which measurable mechanisms let them retain information, allocate computation, and adapt their behavior?
 
 The strong hypothesis is that principles sufficient for broad continual adaptation admit a relatively compact description. The weaker hypothesis is that there are recurring organizational families, even without a unique architecture: persistent state, conditional computation, circuit reuse, multiple timescales, and local plasticity.
 
@@ -20,34 +20,34 @@ Competing explanations include equally efficient but unrelated organizations; ap
 
 One dynamical system can implement state, memory, computation, learning, and control together, with `S[t+1] = F(S[t], O[t], A[t], M[t])` describing its evolution. Matched experiments determine whether conditional computation reduces recomputation and whether learning reduces future adaptation cost.
 
-## 2. Three research tracks
+## 2. Systems, mechanism scales, and evidence
 
-| Track | Object | Main operations | Main comparison |
-|---|---|---|---|
-| A: engineering and compression | Systems already capable of continual adaptation | Resource restriction, localized updates, altered state availability, sparsification, removal of task cues | Joint capability, adaptation, plasticity, and resource frontier |
-| B: evolution and discovery | Learning rules, gating, modulation, memory, and organization-generating rules | Search over inherited parameters, lifetime learning, independent environment evaluation | Learning-mechanism search versus fixed-policy search with matched budgets |
-| C: biology and mechanism extraction | Connectivity, activity, and intervention data | Extract implementation-neutral descriptors and compare perturbation responses | Local control, long-range coordination, reuse, persistence, and resource constraints |
+The comparators are natural living systems and engineered adaptive systems. In a natural living system, selection across generations shapes the perception, memory, and control rules available to individuals. In turn, individual actions and learning change the conditions for survival and reproduction, affecting the distribution of rules among descendants. Studying that coupling requires observations at both the individual and lineage levels.
 
-Track A progressively compares task-ID routing, observation-inferred routing, persistent-state routing, and routing without explicit boundaries. Track B uses separate controls for reward density, task labels, global updates, and fixed topology to distinguish individual dependencies from interactions. Track C distinguishes structural evidence, simulated dynamics, recorded activity, and causal intervention; graph-based influence estimates and direct neural interventions answer different questions.
+| Mechanism scale | Independent unit and clock | Measurable question |
+|---|---|---|
+| Real-time control (`real_time_control`) | Individuals or agents with matched prehistory, measured in interactions or sampling ticks | With parameters fixed, how does changing live state affect the next decision and subsequent reward? |
+| Individual learning (`individual_learning`) | Independent individuals or training seeds within a lifetime, measured in interactions or updates | Does allowing experience to update parameters improve performance over a specified window? |
+| Intergenerational evolution (`intergenerational_evolution`) | Independent populations or lineages, measured in generations | When selection conditions change, how do inherited control rules or descendant performance change? |
 
-Use independent discovery processes for the three tracks and record predefined structure, independently discovered organization, and intervention results separately. Structure imposed on every candidate is a design condition; its presence does not count as independent emergence. Interventions separately test its causal role. Biological systems provide naturally formed comparators, with historical and physical constraints that also require consideration. Cross-track comparisons use operational definitions at the same abstraction level and present structural observations, dynamical responses, and intervention results separately.
+Digital evolution models such as DAL can manipulate selection to test how control rules arise. Native DRQN/Foragax experiments can branch from one checkpoint to test how an engineered agent uses live state and updates parameters within a lifetime. Biological observations document organization and behavior in natural individuals, populations, and lineages. Anatomy, recorded activity, and controlled biological interventions support different inferences. Cross-system comparisons first align the scale, observable, unit, and time support, then assess whether interventions and evidence are comparable. Record imposed rules as design conditions.
 
 ## 3. Hypothesis matrix
 
-| Hypothesis | Observable prediction and main test | Alternative or weakening condition | Tracks |
+| Hypothesis | Observable prediction and main test | Alternative or weakening condition | Mechanism scale |
 |---|---|---|---|
-| H1 Resource pressure promotes conditional computation | At matched capability, tighter budgets reduce active computation and increase state dependence | Architecture or regularization imposes sparsity; dense systems retain an equal or better frontier | A, B, C |
-| H2 Persistent state improves efficiency under partial observability | After controlling capacity and computation, state retention reduces replay and improves adaptation; intervene on state | Extra capacity explains the benefit; equally budgeted history windows match it | A, C |
-| H3 Continual adaptation promotes circuit reuse | Related contexts share functional subsets; targeted ablation changes the corresponding behavior | Reuse is imposed by search rewards or modules; non-reusing systems are equally efficient | A, B, C |
-| H4 Multiple timescales have adaptive value | Activity, updating, and structural change separate measurably; timescale interventions affect recovery | Separation simply reflects fixed hyperparameters; single-timescale systems match performance | A, B, C |
-| H5 Searching learning organization outperforms searching only fixed policies | With matched parameter, candidate-evaluation, and interaction budgets, learning mechanisms adapt faster to new instances | A smaller search space explains the advantage; direct policy search matches transfer | B |
-| H6 External scaffolding can be removed progressively | Inferred state, local signals, or autonomous routing replace labels, dense rewards, or global updates while preserving capability | Hidden supervision remains; removal consistently fails across an adequate search range | A, B |
-| H7 Error-related signals participate in resource allocation | Intervening on error, surprise, or uncertainty changes computation or updating and adaptation | Signals are incidental; equally effective systems do not require them | A, B, C |
-| H8 Long-lifetime adaptation requires maintained plasticity | Late-life systems still learn standardized new perturbations; freezing updates causes reproducible adaptation changes | Static competence with bounded memory suffices; update magnitude is disconnected from learnability | A, B |
-| H9 Convergence concerns dynamics and causal roles | Different implementations exhibit similar matched intervention responses rather than identical weights | Shared tasks induce representational similarity while causal responses differ | A, B, C |
-| H10 Biological systems are one family of Pareto solutions | Some biological motifs recur artificially, while other details can be removed without harming the frontier | Relevant capability requires fine-grained biological reconstruction | A, C |
-| H11 Sufficient principles may form a limited set of organizational families | Independent implementations form stable organizational clusters with corresponding causal signatures | Clusters depend on metric choice; there are no stable clusters or only one effective architecture | A, B, C |
-| H12 Learning reduces future adaptation cost | Related recurring changes require fewer recovery interactions or operations while capability is maintained | Knowledge increases without lower recovery cost; changes themselves become easier | A, B |
+| H1 Resource pressure promotes conditional computation | At matched capability, tighter budgets reduce active computation and increase state dependence | Architecture or regularization imposes sparsity; dense systems retain an equal or better frontier | Control, evolution |
+| H2 Persistent state improves efficiency under partial observability | After controlling capacity and computation, state retention reduces replay and improves adaptation; intervene on state | Extra capacity explains the benefit; equally budgeted history windows match it | Control |
+| H3 Continual adaptation promotes circuit reuse | Related contexts share functional subsets; targeted ablation changes the corresponding behavior | Reuse is imposed by search rewards or modules; non-reusing systems are equally efficient | Control, learning |
+| H4 Multiple timescales have adaptive value | Activity, updating, and structural change separate measurably; timescale interventions affect recovery | Separation simply reflects fixed hyperparameters; single-timescale systems match performance | Control, learning, evolution |
+| H5 Searching learning organization outperforms searching only fixed policies | With matched parameter, candidate-evaluation, and interaction budgets, learning mechanisms adapt faster to new instances | A smaller search space explains the advantage; direct policy search matches transfer | Learning, evolution |
+| H6 External scaffolding can be removed progressively | Inferred state, local signals, or autonomous routing replace labels, dense rewards, or global updates while preserving capability | Hidden supervision remains; removal consistently fails across an adequate search range | Control, learning |
+| H7 Error-related signals participate in resource allocation | Intervening on error, surprise, or uncertainty changes computation or updating and adaptation | Signals are incidental; equally effective systems do not require them | Control, learning |
+| H8 Long-lifetime adaptation requires maintained plasticity | Late-life systems still learn standardized new perturbations; freezing updates causes reproducible adaptation changes | Static competence with bounded memory suffices; update magnitude is disconnected from learnability | Learning |
+| H9 Convergence concerns dynamics and causal roles | Different implementations exhibit similar matched intervention responses rather than identical weights | Shared tasks induce representational similarity while causal responses differ | Compare within each scale |
+| H10 Biological systems are one family of Pareto solutions | Some biological motifs recur artificially, while other details can be removed without harming the frontier | Relevant capability requires fine-grained biological reconstruction | Compare within each scale |
+| H11 Sufficient principles may form a limited set of organizational families | Independent implementations form stable organizational clusters with corresponding causal signatures | Clusters depend on metric choice; there are no stable clusters or only one effective architecture | Compare within each scale |
+| H12 Learning reduces future adaptation cost | Related recurring changes require fewer recovery interactions or operations while capability is maintained | Knowledge increases without lower recovery cost; changes themselves become easier | Learning |
 
 Initial measurement priorities are persistent state, maintained plasticity, conditional computation, reuse, and timescales. Predictive coding, spiking networks, world models, and developmental topology are candidate implementation families for comparison.
 
@@ -103,7 +103,7 @@ Cross-system comparisons use Pareto frontiers over capability, adaptation, plast
 ## 7. Statistical analysis
 
 1. Before final data generation, specify hypotheses, primary endpoints, effect directions, thresholds or equivalence margins, joint decisions, seed counts, observation duration, exclusions, and missing-data handling.
-2. Independent training or evolutionary seeds are inferential units. Timesteps, events, and branches from one run are dependent. Resampling and permutation procedures must respect this hierarchy.
+2. Engineering experiments use independent training or evolutionary seeds as inferential units. Biological sampling designs identify independent organisms or lineages. Timesteps, events, and branches from one run are dependent. Resampling and permutation procedures must respect this hierarchy.
 3. Report every planned seed, paired contrasts, distributions, and suitable uncertainty intervals. Sign counts report contrast directions; significance tests follow the prespecified statistical model.
 4. Separate exploratory and confirmatory data. Use exploratory data to select mechanisms, random-control probabilities, resource weights, and decision thresholds; use confirmation data to test prespecified hypotheses. Additional analyses specify their hypotheses and data roles.
 5. No observation, unrecovered behavior, zero denominators, and an empty shared-event set have different meanings. Preserve their respective reasons and counts rather than replacing them with zero.
@@ -114,22 +114,19 @@ Multiple-hypothesis analyses should prespecify priorities and multiplicity handl
 
 ## 8. Study design
 
-### Comparison designs and criteria
+### Comparing systems
 
-Specify the comparison question before selecting repetitions, variants, and interventions. Report each comparison below using the endpoints, effect directions, and thresholds or equivalence intervals specified in the statistical analysis plan.
+A single observation records the configuration, environment, trajectory, and phenomenon to replicate. Repeat within an implementation and environment using independent seeds and report every prespecified unit. To test robustness, vary the environment, resource budget, or implementation within a mechanism scale and report effects and failure conditions separately.
 
-| Comparison question | Design and criteria |
-|---|---|
-| Single observation | Record the configuration, environment, trajectory, and target phenomenon from one scientific run or qualitative observation as the object for subsequent repetition and intervention. |
-| Multi-seed reproduction | Use independent training or evolutionary seeds with the same implementation and environment. Report all planned seed results, paired differences, and their distributions to test repeatability of the target phenomenon. |
-| Within-track robustness | Vary environments, resource budgets, or implementations within one track. Repeat comparisons under common operational definitions and report effects and failure conditions for each setting. |
-| Independent appearance in two tracks | Complete independent discovery in at least two tracks and test the same phenomenon at a common abstraction level with common operational definitions, distinguishing predefined organization from discovered organization. |
-| Cross-track causal responses | Apply matched interventions across tracks, preserve each comparison's common history and non-target factors, and compare response direction, magnitude, and predefined equivalence intervals. |
-| Causal alignment across three origins | Align operational definitions at the same abstraction level across engineering, evolution, and biology, then compare matched intervention responses and resource frontiers across all three. |
+First estimate a within-system response using matched units and the same mechanism scale, clock, endpoint, and window. Compare independent study estimates across systems only when the intervention, measurement units, and support admit the same interpretation. A digital selection experiment addresses the origin of a rule. A within-agent perturbation addresses its behavioral effect. Observations in a lineage can test whether a proposed organization occurs in nature. Report which of these questions the evidence answers.
 
-Cross-track comparisons examine independent emergence, predictive value, resource trade-offs, and alternative explanations. Experiments on neural networks, connectome dynamics, circuit-reuse estimators, multi-scale resource frontiers, and cross-track intervention alignment use corresponding models and observations.
+### Factorial follow-up from the common checkpoint (proposal)
 
-Studies follow their dependencies: validate inputs and measurement, establish continual-adaptation baselines, isolate state or update mechanisms, then compare resource frontiers and cross-track causal signatures. Native-model comparisons align the definitions of observations, states, actions, feedback, and random processes before comparing outcomes under common intervention conditions. Long-lived ecology and open-ended evolution define estimands for novelty, complexity, continual adaptation, and curriculum change separately.
+In 0.1.1 the eight-seed mean reward difference was +0.021985 over the full continuation, with four positive and four negative signs. Over the first 1,024 steps it was +0.284912. Both arms continued learning. The proposed study branches each seed 25–32 four ways from its own `common-000150000`. Within each seed, preserve the checkpoint, environment, replay, optimizer, randomness, and pending action. Cross retaining or resetting the live carry once with allowing or freezing parameter updates. Frozen arms still collect replay and advance the interaction and action clocks. The first environment transition executes the action already selected at the checkpoint. The reset first affects the next policy decision.
+
+The endpoint is mean reward per interaction over `[150000, 300000)`. Compute reset minus retain separately under frozen and continued learning, producing `D_freeze` and `D_continue`. The frozen contrast measures the closed-loop effect of changing live state with fixed parameters, including subsequent action-dependent environmental differences. The interaction `D_continue − D_freeze` estimates how allowing learning changes the reset effect. Record realized optimizer updates per arm. Describe the first 1,024 interactions and each fixed 25,000-step block separately as secondary windows.
+
+For each contrast report all eight seed differences, their mean, positive, negative and zero counts, and the exact interval for the positive fraction. Reuse the existing learning-enabled arms only after a short replay matches the original schedule, rewards, and checkpoint provenance. Resolve missing cells, displaced boundaries, and unmatched histories before inference. Steps within a trajectory, recomputed interactions, and pilot seeds 23–24 add no independent units. Reusing the observed seeds makes this a mechanistic follow-up. A fresh confirmation would fix its seeds, primary contrast, and test direction before observing outcomes. Full native continuations require a separate run decision.
 
 ## 9. Academic sources
 

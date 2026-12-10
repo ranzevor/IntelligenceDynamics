@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "IntelligenceDynamics measurement protocol 0.1",
+  "title": "IntelligenceDynamics measurement protocols 0.1 and 0.2",
   "oneOf": [
     {
       "$ref": "#/$defs/RunMetadata"
@@ -13,6 +13,12 @@
     },
     {
       "$ref": "#/$defs/InterventionRecord"
+    },
+    {
+      "$ref": "#/$defs/MultiscaleRun"
+    },
+    {
+      "$ref": "#/$defs/ScaleMeasurement"
     }
   ],
   "$defs": {
@@ -425,6 +431,338 @@
         "start_step"
       ],
       "additionalProperties": false
+    },
+    "MultiscaleRun": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "study_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_role": {
+          "enum": [
+            "biological_observation",
+            "digital_evolution",
+            "native_rl"
+          ]
+        },
+        "system_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "protocol_version": {
+          "const": "0.2"
+        },
+        "record_type": {
+          "const": "MultiscaleRun"
+        }
+      },
+      "required": [
+        "environment_name",
+        "evidence_role",
+        "protocol_version",
+        "record_type",
+        "run_id",
+        "study_id",
+        "system_kind",
+        "system_name",
+        "unit_id"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "evidence_role": {
+                "const": "biological_observation"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "system_kind": {
+                "const": "natural_living_system"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_role": {
+                "const": "digital_evolution"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "system_kind": {
+                "const": "engineered_adaptive_system"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_role": {
+                "const": "native_rl"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "system_kind": {
+                "const": "engineered_adaptive_system"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_role": {
+                "const": "native_rl"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "seed"
+            ],
+            "properties": {
+              "seed": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ScaleMeasurement": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mechanism_scale": {
+          "enum": [
+            "real_time_control",
+            "individual_learning",
+            "intergenerational_evolution"
+          ]
+        },
+        "clock": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stop": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "condition": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "boundary": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "history_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "protocol_version": {
+          "const": "0.2"
+        },
+        "record_type": {
+          "const": "ScaleMeasurement"
+        }
+      },
+      "required": [
+        "clock",
+        "condition",
+        "mechanism_scale",
+        "metric",
+        "protocol_version",
+        "record_type",
+        "run_id",
+        "start",
+        "stop",
+        "unit",
+        "value"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mechanism_scale": {
+                "const": "real_time_control"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "clock": {
+                "enum": [
+                  "interaction",
+                  "time_tick"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mechanism_scale": {
+                "const": "individual_learning"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "clock": {
+                "enum": [
+                  "interaction",
+                  "update",
+                  "time_tick"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mechanism_scale": {
+                "const": "intergenerational_evolution"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "clock": {
+                "enum": [
+                  "generation"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "boundary"
+            ],
+            "properties": {
+              "boundary": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "history_sha256"
+            ],
+            "properties": {
+              "history_sha256": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "history_sha256"
+            ],
+            "properties": {
+              "history_sha256": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "boundary"
+            ],
+            "properties": {
+              "boundary": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ]
     },
     "ComputationCounters": {
       "type": "object",

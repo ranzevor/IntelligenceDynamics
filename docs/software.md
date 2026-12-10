@@ -43,6 +43,16 @@ python -m pip install -r requirements-arrays.txt
 
 常规成功返回 0，命令或数据错误返回 2。本地运行中的程序失败、产物不合格或超时返回 1。状态数据输出到标准输出，命令错误输出到标准错误。成功消息只显示输出文件名，不显示父目录；错误消息隐藏已知输入路径和主目录。实际文件仍写入指定位置。
 
+### 读取已完成的原生配对实验
+
+以下命令读取八个确认种子的原始继续学习两臂。输出使用新路径。
+
+```sh
+python -B -m intelligence_dynamics carry-records ../carry-confirmation ../paired.jsonl
+python -B -m intelligence_dynamics validate ../paired.jsonl
+python -B -m intelligence_dynamics compare-scale ../paired.jsonl --metric mean_reward --control '{"carry":"retain","learning":"continue"}' --treatment '{"carry":"reset","learning":"continue"}' --units 25 26 27 28 29 30 31 32
+```
+
 ## 原生数据转换
 
 转换 DAL 示例数据：
@@ -101,21 +111,21 @@ wheel 包含 `intelligence_dynamics` 模块、类型标识、Apache-2.0 正式�
 在新的虚拟环境中，进入 wheel 所在目录安装核心工具：
 
 ```bash
-python -m pip install --no-index --no-deps intelligence_dynamics-0.1.1-py3-none-any.whl
+python -m pip install --no-index --no-deps intelligence_dynamics-0.2.0-py3-none-any.whl
 intelligence-dynamics demo demo.jsonl
 intelligence-dynamics validate demo.jsonl
 intelligence-dynamics summarize demo.jsonl
 ```
 
-从 `0.1.0` 所在的现有虚拟环境就地升级时执行：
+使用候选 wheel 在既有 0.1.x 虚拟环境测试就地升级：
 
 ```bash
-python -m pip install --upgrade --no-index --no-deps intelligence_dynamics-0.1.1-py3-none-any.whl
+python -m pip install --upgrade --no-index --no-deps intelligence_dynamics-0.2.0-py3-none-any.whl
 ```
 
 核心 wheel 无额外运行依赖。NPZ 和原生接口的额外依赖仍按本文与原生接口指南安装。Python API 可从虚拟环境内用 `import intelligence_dynamics` 调用，模块命令与控制台命令等价。
 
-软件版本号 `0.1.1` 标识 Python 包、CLI 与随附文档。测量流继续使用 `protocol_version: "0.1"`，检查点继续使用 `native-checkpoint-v1`。`0.1.0` 产生的 JSONL 流、队列数据库、运行日志和检查点均可直接读取。使用 `--resume` 续跑已中断的试点或确认实验时，运行器重新计算运行身份并与 `run.json` 比较。登记文件的字节、实验配置、上游来源和运行环境须与原运行一致。已完成的 `NPZ` 轨迹与 `summary.json` 可跨版本读取。
+0.2.0 候选读取 JSONL 0.1，并支持显式的 0.2 多尺度记录。原生检查点继续使用 `native-checkpoint-v1`。`0.1.0` 产生的 JSONL 流、队列数据库、运行日志和检查点均可直接读取。使用 `--resume` 续跑已中断的试点或确认实验时，运行器重新计算运行身份并与 `run.json` 比较。登记文件的字节、实验配置、上游来源和运行环境须与原运行一致。已完成的 `NPZ` 轨迹与 `summary.json` 可跨版本读取。
 
 卸载使用 `python -m pip uninstall intelligence-dynamics`。安装、升级和卸载不迁移或删除已有 JSONL、队列数据库、运行日志或 checkpoint；保留这些数据及已使用的 wheel。恢复安装时在独立虚拟环境重新安装保存的 wheel，并先校验已有输入。数据与 checkpoint 兼容条件分别见[数据契约](data.md)和[原生接口](native.md)。
 

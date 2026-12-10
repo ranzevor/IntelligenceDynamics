@@ -6,15 +6,15 @@
 
 [English](README.en.md) · [报告问题](https://github.com/ranzevor/IntelligenceDynamics/issues) · [安装与使用](docs/software.md) · [研究问题](docs/research.md) · [数据契约](docs/data.md) · [API](docs/api-research.md)
 
-[![Python 3.10 及以上](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)](pyproject.toml) [![JSONL 协议 0.1](https://img.shields.io/badge/JSONL-0.1-blue?style=flat)](docs/data.md) [![Apache-2.0 许可](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat)](LICENSE) [![CI main](https://img.shields.io/github/actions/workflow/status/ranzevor/IntelligenceDynamics/ci.yml?branch=main&style=flat&label=CI)](https://github.com/ranzevor/IntelligenceDynamics/actions/workflows/ci.yml)
+[![Python 3.10 及以上](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)](pyproject.toml) [![JSONL 协议 0.1 与 0.2](https://img.shields.io/badge/JSONL-0.1%20%2B%200.2-blue?style=flat)](docs/data.md) [![Apache-2.0 许可](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat)](LICENSE) [![CI main](https://img.shields.io/github/actions/workflow/status/ranzevor/IntelligenceDynamics/ci.yml?branch=main&style=flat&label=CI)](https://github.com/ranzevor/IntelligenceDynamics/actions/workflows/ci.yml)
 
-![三条适应系统轨迹汇入动力学轨道的概念插画](assets/cover.png)
+![三条轨迹汇入动力学轨道的概念插画](assets/cover.png)
 
-版本 **0.1.1**，内容见 [更新记录](CHANGELOG.md)。
+开发候选 **0.2.0**，内容见 [更新记录](CHANGELOG.md)。
 
 ## 用途
 
-IntelligenceDynamics 研究一个问题：在部分可观察、环境变化和资源约束下，工程学习系统、进化系统与生物控制系统是否会形成可比较的适应机制？
+IntelligenceDynamics 比较自然生命系统与工程适应系统在部分可观测、环境变化和资源约束下的行为。实时控制、个体学习和代际演化分别测量。数字演化模型检验选择条件如何塑造规则，原生强化学习实验检验个体内干预，生物观测描述自然系统的组织与行为。
 
 工具将能力、计算、记忆和持续可塑性分别测量，并用配对干预比较机制作用。合成线索任务提供小规模、确定性的算法试验入口。
 

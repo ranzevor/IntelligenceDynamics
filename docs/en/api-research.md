@@ -331,3 +331,9 @@ print(result["positive_count"], result["criterion_met"])
 ```
 
 `summarize_confirmation_pair(continued, reset, *, boundary=150000, endpoint=300000)` accepts the same five NumPy traces as the carry pilot. It adds mean reward differences for the first 1,024 post-boundary interactions and the remaining interval. The post-boundary period must contain more than 1,024 interactions. See the [confirmation design](carry-confirmation.md) for the scientific criterion.
+
+## 10. Multiscale contrasts
+
+`research.multiscale.compare_measurements(records, *, metric, control, treatment, units)` reports treatment minus control, with one factor changed. List the independent unit IDs in advance. Each arm contributes one value per unit on a shared window. Positive means a numerically higher endpoint. The one-sided exact binomial tail uses the null positive probability 0.5. Zeros remain in the denominator. The two-sided 95% Clopper–Pearson interval describes the fraction positive. Freeze any substantive threshold before collecting outcomes. The legacy synthetic branch API also exposes `treatment_minus_control` in this direction and retains its original `delta`.
+
+`research.multiscale.factorial_effects(records, *, units)` uses the four carry/learning cells and returns reset minus retain under each learning policy and the per-unit difference of those effects (continued minus frozen). `adapters.dal_generation_measurements(lines, run, condition=...)` returns per-generation focal fitness measurements. `research.archive.archived_carry_records(path)` reads a completed pilot or confirmation directory, verifies its run, stages, typed NPZ arrays, common history, checkpoint reference and reported endpoint, and returns only the learning-enabled cells for those seeds. No frozen observations exist in these archives.

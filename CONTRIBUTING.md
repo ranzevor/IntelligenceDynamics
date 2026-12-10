@@ -75,6 +75,8 @@ uv sync --project ../continual-foragax-agents --python 3.12 --frozen --no-dev
 
 ## CI 与依赖更新
 
+0.2 多尺度记录及四臂比较的接口见[研究 API](docs/api-research.md)和[原生模型接口](docs/native.md)。修改尺度、时钟、前史或配对规则时，同时核对旧协议与试点／确认归档，并覆盖错配和缺臂的拒绝路径。
+
 CI 在 PR、`main` 推送及手动触发时运行，覆盖 Windows/Linux 的 Python 3.10、3.12；3.12 安装原生测试依赖。每种组合运行普通、`-O`、`-OO` 回归、源码边界与格式检查，另在隔离环境验证 wheel 的安装、核心命令、卸载和重装。配置检查入口是 `python -B tools/check_maintenance.py`。
 
 Dependabot 每周一北京时间 09:00 检查 pip 依赖与 GitHub Actions，最多分别保留 5 个和 3 个更新 PR；次版本和补丁依赖更新按组提出。更新不自动合并。审查上游来源、兼容性和许可，保持构建声明与 lock 一致，再运行受影响检查与安装验证。GitHub Actions 使用允许的官方仓库与完整提交摘要；测试接受更新后的合法摘要，拒绝浮动引用及其他来源。
@@ -155,6 +157,8 @@ The scheduler runs seeds in configuration order. Each worker finishes after savi
 Add `--resume` with the same source, configuration, dependencies and output path to continue an interrupted study. `execution/` stores worker commands, original logs, exit codes and resource records. The root `summary.json` contains the eight-trajectory inference and paired results. Analysis reads final traces and checks checkpoint bytes. [Confirmation study](docs/en/carry-confirmation.md)
 
 ## CI and dependency updates
+
+See the [research API](docs/en/api-research.md) and [native interfaces](docs/en/native.md) for 0.2 multiscale records and four-arm comparisons. Changes to scales, clocks, prehistory, or pairing rules need coverage of legacy streams, completed archives, mismatched pairs, and missing arms.
 
 CI runs for PRs, pushes to `main`, and manual dispatch. It covers Python 3.10 and 3.12 on Windows/Linux, installing native test dependencies on 3.12. Each combination runs normal, `-O`, and `-OO` regressions, source checks, and formatting. A separate clean consumer verifies wheel installation, core commands, removal, and reinstallation. Run `python -B tools/check_maintenance.py` to check maintenance configuration.
 
