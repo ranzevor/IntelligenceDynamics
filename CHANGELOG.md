@@ -9,11 +9,11 @@
 
 - 新增固定的原生 DRQN／Foragax 循环状态重置试点配置、运行器、检查点续跑、标量弱类型校验、配对轨迹诊断接口（`intelligence_dynamics.research.carry`、`tools/run_carry_study.py`），以及归档 `A1-P6` 的 float64 `weight_change` 重算结果。
 - 新增八轨迹固定样本循环状态确认配置、单侧精确二项符号检验与 Clopper–Pearson 区间接口（`intelligence_dynamics.research.confirmation`）、按检查点退出的顺序调度工具（`tools/run_carry_confirmation.py`），以及已完成的八轨迹确认实验结果与机制分析（[确认实验](docs/carry-confirmation.md)、[研究结果](docs/research-results.md) 及其英文对应文档）。
-- 补充从 `0.1.0` 就地升级与数据兼容说明，保持现有 `JSONL 0.1` 流、队列数据库与 `native-checkpoint-v1` 检查点无需迁移即可读取；已中断的原生试点或确认输出目录续跑（`--resume`）仍绑定其 `run.json` 记录的源码提交。
+- 补充从 `0.1.0` 就地升级与数据兼容说明。现有 `JSONL 0.1` 流、队列数据库与 `native-checkpoint-v1` 检查点可直接读取。原生试点与确认实验的 `--resume` 会核对 `run.json` 中的运行身份，包括登记文件的字节摘要、实验配置、上游来源和运行环境。
 
 - Added pinned native DRQN/Foragax recurrent-state reset pilot configuration, runner, checkpoint continuation, scalar weak-type checks, paired trace diagnostics (`intelligence_dynamics.research.carry`, `tools/run_carry_study.py`), and archived `A1-P6` float64 `weight_change` recomputation.
 - Added fixed-sample eight-trajectory confirmation configuration, one-sided exact binomial sign test and Clopper–Pearson interval API (`intelligence_dynamics.research.confirmation`), per-checkpoint worker scheduler (`tools/run_carry_confirmation.py`), and completed confirmation results and mechanism analysis ([Confirmation study](docs/en/carry-confirmation.md), [Research results](docs/en/research-results.md), and Chinese counterparts).
-- Documented in-place upgrades from `0.1.0` and compatibility boundaries, keeping existing `JSONL 0.1` streams, queue databases, and `native-checkpoint-v1` checkpoints readable without migration; resuming an interrupted native pilot or confirmation run with `--resume` remains bound to the source revision recorded in `run.json`.
+- Documented in-place upgrades from `0.1.0`. Existing `JSONL 0.1` streams, queue databases, and `native-checkpoint-v1` checkpoints remain directly readable. For native pilot and confirmation runs, `--resume` checks the run identity recorded in `run.json`, which includes registered file digests, study configuration, upstream provenance, and runtime environment.
 
 ## 0.1.0
 

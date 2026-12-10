@@ -64,7 +64,7 @@ The fixed confirmation study tested eight independent seeds 25–32 under the sa
 
 Across the eight confirmation trajectories, the arithmetic mean of `R_i` was **+0.0219850000**, with `4/8` positive, `0` zeros, and `4/8` negative. The one-sided exact binomial test gave `p = 0.63671875`, with a two-sided 95% Clopper–Pearson interval of `[0.157013, 0.842987]`. **The prespecified joint confirmation criterion was not met.** All eight seeds verified intervention confinement to `agent_state.carry` (`577,536` bytes → `0` bytes → `577,536` bytes after the first step).
 
-While reset branches tended to outperform retained branches over the first `1,024` steps (mean `+0.284912`, `6/8` positive) and first `25,000` steps (mean `+0.236880`, `7/8` positive), both arms continued online replay insertion and optimizer updates, causing rapid divergence in visited biome-switch sequences (Jaccard overlap `0.0473`–`0.0605`) and bidirectional outcomes over the full `150,000`-step continuation. A `2×2` factorial design crossing `retain/reset carry` with `continue/freeze updates` from the `150,000`-step checkpoint is needed to isolate live recurrent-state control from induced learning divergence.
+Reset arms tended to earn more reward over the first `1,024` steps (mean difference per step `+0.284912`, `6/8` positive) and first `25,000` steps (`+0.236880`, `7/8` positive). Jaccard overlap of the arms' biome-switch timestamps ranged from `0.0473` to `0.0605`. Both arms continued learning. Adding retained and reset arms with frozen updates at the common `150,000`-step checkpoint would estimate how continued learning changes the reset effect.
 
 ## Conditional updates and corrupted feedback
 
